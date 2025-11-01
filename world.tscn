@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3 uid="uid://bt30wio3jkoot"]
+
+[ext_resource type="Script" uid="uid://c63njjxdnnbl3" path="res://camera_3d.gd" id="1_aqk2v"]
+[ext_resource type="PackedScene" uid="uid://c0qla3iwmcfla" path="res://spawner.tscn" id="1_f3sb7"]
+[ext_resource type="PackedScene" uid="uid://b5kg0m43yekd5" path="res://target.tscn" id="2_fj7yv"]
+[ext_resource type="Script" uid="uid://cou5eqlqw2v6c" path="res://path_follow_3d.gd" id="2_tlwt5"]
+[ext_resource type="PackedScene" uid="uid://my4palir24pf" path="res://prediction_indicator.tscn" id="5_036b0"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gv5m4"]
+albedo_color = Color(0.3647059, 0.47843137, 0.34509805, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f3sb7"]
+material = SubResource("StandardMaterial3D_gv5m4")
+size = Vector3(20, 2, 20)
+
+[sub_resource type="Curve3D" id="Curve3D_aqk2v"]
+closed = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2.766921, 2.2105517, 0, 0, 0, 0, 0, 0, 0, -5.5376263, 2.4730663, 0, 0, 0, 0, 0, 0, 0, -4.8300276, 0.3895805, 0, 0, 0, 0, 0, 0, 0, 2.0297515, 2.2765107, 0, 0, 0, 0, 0, 0, 0, 4.899459, 2.5909996, 0, 0, 0, 0, 0, 0, 0, 5.272914, 0.13405871, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[node name="World" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="land" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("BoxMesh_f3sb7")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(-1, 6.181724e-08, -6.181724e-08, 0, 0.70710677, 0.70710677, 8.742278e-08, 0.70710677, -0.70710677, 0, 4.3965335, -11.826916)
+script = ExtResource("1_aqk2v")
+
+[node name="Spawner" parent="." instance=ExtResource("1_f3sb7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -8.09)
+
+[node name="Path3D" type="Path3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1488647, 8.022827)
+curve = SubResource("Curve3D_aqk2v")
+
+[node name="PathFollow3D" type="PathFollow3D" parent="Path3D"]
+transform = Transform3D(1.7089748e-07, 0.6241805, 0.7812792, -2.980232e-08, 0.7812792, -0.6241805, -1, 8.3386944e-08, 1.5212068e-07, 0, 0, 0)
+script = ExtResource("2_tlwt5")
+
+[node name="target" parent="Path3D/PathFollow3D" instance=ExtResource("2_fj7yv")]
+transform = Transform3D(1.708975e-07, -2.9802319e-08, -1, 0.62418145, 0.7812804, 8.338707e-08, 0.7812804, -0.62418145, 1.5212092e-07, 0, 0, 0)
+skeleton = NodePath("../../..")
+
+[node name="Prediction" parent="." instance=ExtResource("5_036b0")]
+
+[connection signal="predicted_pos" from="Path3D/PathFollow3D/target" to="Prediction" method="_on_target_prediction_pos"]

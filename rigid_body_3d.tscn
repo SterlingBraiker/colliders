@@ -1,0 +1,67 @@
+[gd_scene load_steps=11 format=3 uid="uid://bq87h7ecofb2o"]
+
+[ext_resource type="Script" uid="uid://c140oaiav6jtj" path="res://rigid_body_3d.gd" id="1_mvxmr"]
+[ext_resource type="Script" uid="uid://co1eyehg344lh" path="res://camera_3d_rigidbody.gd" id="2_n1c64"]
+[ext_resource type="Script" uid="uid://s44j07sf51ua" path="res://terrain.gd" id="3_j8ugh"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_mvxmr"]
+rough = true
+bounce = 0.3
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_n1c64"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_j8ugh"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_mvxmr"]
+size = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mvxmr"]
+albedo_color = Color(0.2200244, 0.34509942, 0.19744858, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_n1c64"]
+material = SubResource("StandardMaterial3D_mvxmr")
+size = Vector2(30, 30)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_j8ugh"]
+
+[node name="World" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="RigidBody3D" type="RigidBody3D" parent="."]
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_mvxmr")
+inertia = Vector3(5, 5, 5)
+script = ExtResource("1_mvxmr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D"]
+shape = SubResource("SphereShape3D_n1c64")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RigidBody3D"]
+mesh = SubResource("SphereMesh_j8ugh")
+skeleton = NodePath("../..")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RigidBody3D/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5727229, 0)
+mesh = SubResource("BoxMesh_mvxmr")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8740946, 0.48575577, 0, -0.48575577, 0.8740946, 0, 2.393367, 3.9470484)
+current = true
+script = ExtResource("2_n1c64")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("PlaneMesh_n1c64")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D"]
+script = ExtResource("3_j8ugh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/StaticBody3D"]
+shape = SubResource("WorldBoundaryShape3D_j8ugh")
+
+[connection signal="new_pos" from="RigidBody3D" to="Camera3D" method="_on_target_new_pos"]
+[connection signal="mouse_entered" from="MeshInstance3D/StaticBody3D" to="MeshInstance3D/StaticBody3D" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="MeshInstance3D/StaticBody3D" to="MeshInstance3D/StaticBody3D" method="_on_mouse_exited"]

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://b2f40vidx0my2"]
+
+[ext_resource type="Script" uid="uid://r4qxekavusmb" path="res://hot_picker.gd" id="1_uoced"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_0yrv5"]
+size = Vector3(1, 2, 1)
+subdivide_width = 1
+subdivide_height = 1
+subdivide_depth = 1
+
+[node name="HotPicker" type="RayCast3D"]
+debug_shape_custom_color = Color(1, 0, 0, 1)
+script = ExtResource("1_uoced")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("PrismMesh_0yrv5")
